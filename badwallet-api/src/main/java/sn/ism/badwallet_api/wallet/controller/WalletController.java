@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 
 import sn.ism.badwallet_api.wallet.data.entity.Wallet;
 import sn.ism.badwallet_api.wallet.dto.WalletDTO;
+import sn.ism.badwallet_api.wallet.dto.DepositRequestDTO;
 import sn.ism.badwallet_api.wallet.service.DatabaseSeederService;
 import sn.ism.badwallet_api.wallet.service.WalletService;
 
@@ -58,6 +59,15 @@ public class WalletController {
         return walletService.getWalletByPhoneNumber(phoneNumber)
                 .map(wallet -> ResponseEntity.ok(wallet.getCurrentBalance()))
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping("/{id}/deposit")
+    public ResponseEntity<Wallet> deposit(@PathVariable Long id, @RequestBody DepositRequestDTO request) {
+        try {
+            return ResponseEntity.ok(walletService.deposit(id, request));
+        } catch (RuntimeException e) {
+            return ResponseEntity.notFound().build();
+        }
     }
 
 }

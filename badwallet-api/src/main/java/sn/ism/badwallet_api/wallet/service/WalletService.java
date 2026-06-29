@@ -1,6 +1,12 @@
 package sn.ism.badwallet_api.wallet.service;
 
 import java.util.Optional;
+import org.springframework.transaction.annotation.Transactional;
+import sn.ism.badwallet_api.wallet.data.entity.WalletTransaction;
+import sn.ism.badwallet_api.wallet.data.enums.TypeTransaction;
+import sn.ism.badwallet_api.wallet.dto.DepositRequestDTO;
+import sn.ism.badwallet_api.wallet.repository.WalletTransactionRepository;
+import java.time.LocalDateTime;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -11,9 +17,11 @@ import sn.ism.badwallet_api.wallet.repository.WalletRepository;
 @Service
 public class WalletService {
     private final WalletRepository walletRepository;
+    private final WalletTransactionRepository walletTransactionRepository;
 
-    public WalletService(WalletRepository walletRepository) {
+    public WalletService(WalletRepository walletRepository, WalletTransactionRepository walletTransactionRepository) {
         this.walletRepository = walletRepository;
+        this.walletTransactionRepository = walletTransactionRepository;
     }
 
     public Wallet createWallet(WalletDTO dto) {
@@ -33,6 +41,24 @@ public class WalletService {
 
     public Optional<Wallet> getWalletByPhoneNumber(String phoneNumber) {
         return walletRepository.findByPhoneNumber(phoneNumber);
+    }
+
+    @Transactional
+    public Wallet deposit(Long walletId, DepositRequestDTO dto) {
+        Wallet wallet = walletRepository.findById(walletId)
+                .orElseThrow(() -> new RuntimeException("Wallet non trouvé pour l'ID : " + walletId));
+        
+        wallet.setCurrentBalance(wallet.getCurrentBalance() + dto.getAmount());
+        wallet = walletRepository.save(wallet);
+
+        WalletTransaction transaction = new WalletTransaction();
+        transaction.setWallet(wallet);
+        transaction.setType(TypeTransaction.DEPOSIT);
+        transaction.setAmount(dto.getAmount());
+        transaction.setEventDate(LocalDateTime.now());
+        walletTransactionRepository.save(transaction);
+
+        return wallet;
     }
 
 }
