@@ -40,4 +40,14 @@ public class WalletController {
         return ResponseEntity.ok(walletService.getAllWallets(PageRequest.of(page, size)));
     }
 
+    @GetMapping("/{phoneNumber}")
+    public ResponseEntity<Wallet> getWalletByPhoneNumber(@PathVariable String phoneNumber) {
+        if (phoneNumber.startsWith(" ")) {
+            phoneNumber = "+" + phoneNumber.substring(1);
+        }
+        return walletService.getWalletByPhoneNumber(phoneNumber)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
 }

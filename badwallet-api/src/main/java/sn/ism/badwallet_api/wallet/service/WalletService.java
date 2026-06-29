@@ -1,5 +1,6 @@
 package sn.ism.badwallet_api.wallet.service;
 
+import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -28,6 +29,10 @@ public class WalletService {
 
     public Page<Wallet> getAllWallets(Pageable pageable) {
         return walletRepository.findAll(pageable);
+    }
+
+    public Optional<Wallet> getWalletByPhoneNumber(String phoneNumber) {
+        return walletRepository.findByPhoneNumber(phoneNumber);
     }
 
 }
