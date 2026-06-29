@@ -85,3 +85,12 @@ Content-Type: application/json
 ### 1.11 Consulter l'historique des transactions par téléphone
 GET {{walletHost}}/api/wallets/+221795248070/transactions
 Content-Type: application/json
+
+# ==========================================
+# PARTIE 2 : Proxy API dans badwallet-api (Port 8080)
+# ==========================================
+
+
+### 2.2 Consulter les factures impayées du mois en cours
+GET {{walletHost}}/api/external/factures/WLT-0000003/current
+Content-Type: application/json

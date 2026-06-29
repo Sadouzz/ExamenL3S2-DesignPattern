@@ -5,9 +5,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import java.util.Map;
 import java.util.List;
 import sn.ism.payment_service.dto.FactureDTO;
+import sn.ism.payment_service.dto.FactureUnpaidDTO;
 
 @RestController
 @RequestMapping("/api/external-payments")
@@ -33,5 +36,15 @@ public class PaymentController {
     public ResponseEntity<String> payFactures(@RequestBody FactureDTO factureDTO) {
         System.out.println("Factures payées : " + factureDTO.getFactureReferences());
         return ResponseEntity.ok("Les factures ont été marquées comme payées.");
+    }
+
+    @GetMapping("/factures/{walletCode}/current")
+    public ResponseEntity<List<FactureUnpaidDTO>> getUnpaidFactures(@PathVariable String walletCode) {
+        System.out.println("Demande de factures impayées pour le wallet : " + walletCode);
+        List<FactureUnpaidDTO> factures = java.util.Arrays.asList(
+            new FactureUnpaidDTO("FAC-ISM-3-1", 5000.0, "ISM", java.time.LocalDate.now().plusDays(10)),
+            new FactureUnpaidDTO("FAC-WOYAFAL-9", 12500.0, "WOYAFAL", java.time.LocalDate.now().plusDays(15))
+        );
+        return ResponseEntity.ok(factures);
     }
 }
