@@ -5,6 +5,8 @@ import lombok.Data;
 import sn.ism.badwallet_api.wallet.data.enums.TypeTransaction;
 import java.time.LocalDateTime;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 @Data
 @Entity
 public class WalletTransaction {
@@ -12,6 +14,7 @@ public class WalletTransaction {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "wallet_id")
     private Wallet wallet;

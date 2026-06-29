@@ -81,3 +81,7 @@ Content-Type: application/json
   "serviceName": "ISM",
   "factureReferences": ["FAC-ISM-3-1", "FAC-ISM-3-3"]
 }
+
+### 1.11 Consulter l'historique des transactions par téléphone
+GET {{walletHost}}/api/wallets/+221795248070/transactions
+Content-Type: application/json

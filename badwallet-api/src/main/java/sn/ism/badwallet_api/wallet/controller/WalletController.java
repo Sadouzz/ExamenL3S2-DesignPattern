@@ -12,6 +12,8 @@ import sn.ism.badwallet_api.wallet.dto.WithdrawRequestDTO;
 import sn.ism.badwallet_api.wallet.dto.TransferRequestDTO;
 import sn.ism.badwallet_api.wallet.dto.PaymentRequestDTO;
 import sn.ism.badwallet_api.wallet.dto.PaymentFacturesRequestDTO;
+import sn.ism.badwallet_api.wallet.data.entity.WalletTransaction;
+import java.util.List;
 import sn.ism.badwallet_api.wallet.service.DatabaseSeederService;
 import sn.ism.badwallet_api.wallet.service.WalletService;
 
@@ -63,6 +65,18 @@ public class WalletController {
         return walletService.getWalletByPhoneNumber(phoneNumber)
                 .map(wallet -> ResponseEntity.ok(wallet.getCurrentBalance()))
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/{phoneNumber}/transactions")
+    public ResponseEntity<List<WalletTransaction>> getTransactionsByPhoneNumber(@PathVariable String phoneNumber) {
+        if (phoneNumber.startsWith(" ")) {
+            phoneNumber = "+" + phoneNumber.substring(1);
+        }
+        List<WalletTransaction> transactions = walletService.getTransactionsByPhoneNumber(phoneNumber);
+        if (transactions.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(transactions);
     }
 
     @PostMapping("/{id}/deposit")

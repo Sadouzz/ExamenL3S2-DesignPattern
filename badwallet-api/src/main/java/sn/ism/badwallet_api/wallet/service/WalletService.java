@@ -13,6 +13,7 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.http.ResponseEntity;
 import sn.ism.badwallet_api.wallet.repository.WalletTransactionRepository;
 import java.time.LocalDateTime;
+import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -49,6 +50,10 @@ public class WalletService {
 
     public Optional<Wallet> getWalletByPhoneNumber(String phoneNumber) {
         return walletRepository.findByPhoneNumber(phoneNumber);
+    }
+
+    public List<WalletTransaction> getTransactionsByPhoneNumber(String phoneNumber) {
+        return walletTransactionRepository.findByWallet_PhoneNumber(phoneNumber);
     }
 
     @Transactional
