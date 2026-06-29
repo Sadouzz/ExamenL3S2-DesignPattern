@@ -1,6 +1,9 @@
 package sn.ism.badwallet_api.wallet.service;
 
+
 import org.springframework.stereotype.Service;
+import sn.ism.badwallet_api.wallet.data.entity.Wallet;
+import sn.ism.badwallet_api.wallet.dto.WalletDTO;
 import sn.ism.badwallet_api.wallet.repository.WalletRepository;
 
 @Service
@@ -11,5 +14,15 @@ public class WalletService {
         this.walletRepository = walletRepository;
     }
 
+    public Wallet createWallet(WalletDTO dto) {
+        Wallet wallet = new Wallet();
+        wallet.setPhoneNumber(dto.getPhoneNumber());
+        wallet.setEmail(dto.getEmail());
+        wallet.setInitialBalance(dto.getInitialBalance());
+        wallet.setCurrentBalance(dto.getInitialBalance());
+        wallet.setCode(dto.getCode());
+        wallet.setCurrency(dto.getCurrency());
+        return walletRepository.save(wallet);
+    }
 
 }

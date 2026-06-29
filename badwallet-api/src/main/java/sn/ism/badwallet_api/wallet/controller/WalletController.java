@@ -3,15 +3,20 @@ package sn.ism.badwallet_api.wallet.controller;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import sn.ism.badwallet_api.wallet.data.entity.Wallet;
+import sn.ism.badwallet_api.wallet.dto.WalletDTO;
 import sn.ism.badwallet_api.wallet.service.DatabaseSeederService;
+import sn.ism.badwallet_api.wallet.service.WalletService;
 
 @RestController
 @RequestMapping("/api/wallets")
 public class WalletController {
 
+    private final WalletService walletService;
     private final DatabaseSeederService databaseSeederService;
 
-    public WalletController(DatabaseSeederService databaseSeederService) {
+    public WalletController(WalletService walletService, DatabaseSeederService databaseSeederService) {
+        this.walletService = walletService;
         this.databaseSeederService = databaseSeederService;
     }
 
@@ -20,6 +25,11 @@ public class WalletController {
                                                @RequestParam(defaultValue = "100") int eventsPerWallet) {
         databaseSeederService.seed(numWallets, eventsPerWallet);
         return ResponseEntity.ok("Seeding process started asynchronously.");
+    }
+
+    @PostMapping
+    public ResponseEntity<Wallet> createWallet(@RequestBody WalletDTO walletDTO) {
+        return ResponseEntity.ok(walletService.createWallet(walletDTO));
     }
 
 }

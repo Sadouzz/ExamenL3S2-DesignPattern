@@ -10,3 +10,14 @@
 POST {{walletHost}}/api/wallets/seed?numWallets=10&eventsPerWallet=100
 Content-Type: application/json
 
+### 1.2 Créer un nouveau portefeuille
+POST {{walletHost}}/api/wallets
+Content-Type: application/json
+
+{
+  "phoneNumber": "+221779998878",
+  "email": "testclient2@gmail.com",
+  "initialBalance": 25000,
+  "code": "WLT-TEST002",
+  "currency": "XOF"
+}
