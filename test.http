@@ -29,3 +29,7 @@ Content-Type: application/json
 ### 1.4 Consulter un portefeuille par numéro de téléphone
 GET {{walletHost}}/api/wallets/+221704286549
 Content-Type: application/json
+
+### 1.5 Consulter uniquement le solde à jour
+GET {{walletHost}}/api/wallets/+221776314314/balance
+Content-Type: application/json

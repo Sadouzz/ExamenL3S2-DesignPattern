@@ -50,4 +50,14 @@ public class WalletController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @GetMapping("/{phoneNumber}/balance")
+    public ResponseEntity<Double> getWalletBalance(@PathVariable String phoneNumber) {
+        if (phoneNumber.startsWith(" ")) {
+            phoneNumber = "+" + phoneNumber.substring(1);
+        }
+        return walletService.getWalletByPhoneNumber(phoneNumber)
+                .map(wallet -> ResponseEntity.ok(wallet.getCurrentBalance()))
+                .orElse(ResponseEntity.notFound().build());
+    }
+
 }
