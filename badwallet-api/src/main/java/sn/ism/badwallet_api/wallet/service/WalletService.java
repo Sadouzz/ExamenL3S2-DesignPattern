@@ -5,6 +5,7 @@ import org.springframework.transaction.annotation.Transactional;
 import sn.ism.badwallet_api.wallet.data.entity.WalletTransaction;
 import sn.ism.badwallet_api.wallet.data.enums.TypeTransaction;
 import sn.ism.badwallet_api.wallet.dto.DepositRequestDTO;
+import sn.ism.badwallet_api.wallet.dto.WithdrawRequestDTO;
 import sn.ism.badwallet_api.wallet.repository.WalletTransactionRepository;
 import java.time.LocalDateTime;
 import org.springframework.data.domain.Page;
@@ -54,6 +55,31 @@ public class WalletService {
         WalletTransaction transaction = new WalletTransaction();
         transaction.setWallet(wallet);
         transaction.setType(TypeTransaction.DEPOSIT);
+        transaction.setAmount(dto.getAmount());
+        transaction.setEventDate(LocalDateTime.now());
+        walletTransactionRepository.save(transaction);
+
+        return wallet;
+    }
+
+    @Transactional
+    public Wallet withdraw(WithdrawRequestDTO dto) {
+        Wallet wallet = walletRepository.findByPhoneNumber(dto.getPhoneNumber())
+                .orElseThrow(() -> new RuntimeException("Wallet non trouvé pour le numéro : " + dto.getPhoneNumber()));
+
+        double fees = Math.min(dto.getAmount() * 0.01, 5000.0);
+        double totalDeduction = dto.getAmount() + fees;
+
+        if (wallet.getCurrentBalance() < totalDeduction) {
+            throw new RuntimeException("Solde insuffisant pour le retrait (Frais inclus: " + fees + ")");
+        }
+
+        wallet.setCurrentBalance(wallet.getCurrentBalance() - totalDeduction);
+        wallet = walletRepository.save(wallet);
+
+        WalletTransaction transaction = new WalletTransaction();
+        transaction.setWallet(wallet);
+        transaction.setType(TypeTransaction.WITHDRAWAL);
         transaction.setAmount(dto.getAmount());
         transaction.setEventDate(LocalDateTime.now());
         walletTransactionRepository.save(transaction);

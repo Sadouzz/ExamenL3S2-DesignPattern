@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import sn.ism.badwallet_api.wallet.data.entity.Wallet;
 import sn.ism.badwallet_api.wallet.dto.WalletDTO;
 import sn.ism.badwallet_api.wallet.dto.DepositRequestDTO;
+import sn.ism.badwallet_api.wallet.dto.WithdrawRequestDTO;
 import sn.ism.badwallet_api.wallet.service.DatabaseSeederService;
 import sn.ism.badwallet_api.wallet.service.WalletService;
 
@@ -67,6 +68,15 @@ public class WalletController {
             return ResponseEntity.ok(walletService.deposit(id, request));
         } catch (RuntimeException e) {
             return ResponseEntity.notFound().build();
+        }
+    }
+
+    @PostMapping("/withdraw")
+    public ResponseEntity<?> withdraw(@RequestBody WithdrawRequestDTO request) {
+        try {
+            return ResponseEntity.ok(walletService.withdraw(request));
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
 
