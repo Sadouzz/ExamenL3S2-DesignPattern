@@ -27,4 +27,18 @@ public class ExternalProxyController {
             return ResponseEntity.internalServerError().body("Erreur lors de la connexion au service externe : " + e.getMessage());
         }
     }
+
+    @GetMapping("/factures/{code}/periode")
+    public ResponseEntity<String> getUnpaidFacturesByPeriodProxy(
+            @PathVariable String code, 
+            @RequestParam String debut, 
+            @RequestParam String fin) {
+        String paymentServiceUrl = "http://localhost:8081/api/external-payments/factures/" + code + "/periode?debut=" + debut + "&fin=" + fin;
+        try {
+            ResponseEntity<String> response = restTemplate.getForEntity(paymentServiceUrl, String.class);
+            return ResponseEntity.status(response.getStatusCode()).body(response.getBody());
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body("Erreur lors de la connexion au service externe : " + e.getMessage());
+        }
+    }
 }

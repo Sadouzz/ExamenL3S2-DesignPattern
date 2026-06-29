@@ -57,4 +57,21 @@ public class PaymentController {
         
         return ResponseEntity.ok(factures);
     }
+
+    @GetMapping("/factures/{walletCode}/periode")
+    public ResponseEntity<List<FactureUnpaidDTO>> getUnpaidFacturesByPeriod(
+            @PathVariable String walletCode,
+            @RequestParam String debut,
+            @RequestParam String fin) {
+        System.out.println("Demande de factures impayées pour le wallet : " + walletCode + " sur la période : " + debut + " à " + fin);
+        java.time.LocalDate startDate = java.time.LocalDate.parse(debut);
+        java.time.LocalDate endDate = java.time.LocalDate.parse(fin);
+
+        List<FactureUnpaidDTO> factures = java.util.Arrays.asList(
+            new FactureUnpaidDTO("FAC-ISM-4", 15000.0, "ISM", startDate.plusDays(5)),
+            new FactureUnpaidDTO("FAC-WOYAFAL-10", 8000.0, "WOYAFAL", endDate.minusDays(2))
+        );
+        
+        return ResponseEntity.ok(factures);
+    }
 }
