@@ -1,6 +1,7 @@
 package sn.ism.badwallet_api.wallet.service;
 
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import sn.ism.badwallet_api.wallet.data.entity.Wallet;
 import sn.ism.badwallet_api.wallet.dto.WalletDTO;
@@ -23,6 +24,10 @@ public class WalletService {
         wallet.setCode(dto.getCode());
         wallet.setCurrency(dto.getCurrency());
         return walletRepository.save(wallet);
+    }
+
+    public Page<Wallet> getAllWallets(Pageable pageable) {
+        return walletRepository.findAll(pageable);
     }
 
 }

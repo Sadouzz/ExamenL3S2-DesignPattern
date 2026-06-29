@@ -1,5 +1,7 @@
 package sn.ism.badwallet_api.wallet.controller;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,6 +32,12 @@ public class WalletController {
     @PostMapping
     public ResponseEntity<Wallet> createWallet(@RequestBody WalletDTO walletDTO) {
         return ResponseEntity.ok(walletService.createWallet(walletDTO));
+    }
+
+    @GetMapping
+    public ResponseEntity<Page<Wallet>> getWallets(@RequestParam(defaultValue = "0") int page,
+                                                   @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(walletService.getAllWallets(PageRequest.of(page, size)));
     }
 
 }
