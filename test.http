@@ -27,7 +27,7 @@ GET {{walletHost}}/api/wallets?page=0&size=10
 Content-Type: application/json
 
 ### 1.4 Consulter un portefeuille par numéro de téléphone
-GET {{walletHost}}/api/wallets/+221704286549
+GET {{walletHost}}/api/wallets/+221744048035
 Content-Type: application/json
 
 ### 1.5 Consulter uniquement le solde à jour
@@ -50,4 +50,14 @@ Content-Type: application/json
 {
   "phoneNumber": "+221711433021",
   "amount": 10000.00
+}
+
+### 1.8 Effectuer un Transfert entre deux portefeuilles
+POST {{walletHost}}/api/wallets/transfer
+Content-Type: application/json
+
+{
+  "senderPhone": "+221744048035",
+  "receiverPhone": "+221757408460",
+  "amount": 2000.00
 }

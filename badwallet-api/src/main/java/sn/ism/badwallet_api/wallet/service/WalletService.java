@@ -6,6 +6,7 @@ import sn.ism.badwallet_api.wallet.data.entity.WalletTransaction;
 import sn.ism.badwallet_api.wallet.data.enums.TypeTransaction;
 import sn.ism.badwallet_api.wallet.dto.DepositRequestDTO;
 import sn.ism.badwallet_api.wallet.dto.WithdrawRequestDTO;
+import sn.ism.badwallet_api.wallet.dto.TransferRequestDTO;
 import sn.ism.badwallet_api.wallet.repository.WalletTransactionRepository;
 import java.time.LocalDateTime;
 import org.springframework.data.domain.Page;
@@ -85,6 +86,39 @@ public class WalletService {
         walletTransactionRepository.save(transaction);
 
         return wallet;
+    }
+
+    @Transactional
+    public void transfer(TransferRequestDTO dto) {
+        Wallet sender = walletRepository.findByPhoneNumber(dto.getSenderPhone())
+                .orElseThrow(() -> new RuntimeException("Expéditeur introuvable : " + dto.getSenderPhone()));
+
+        Wallet receiver = walletRepository.findByPhoneNumber(dto.getReceiverPhone())
+                .orElseThrow(() -> new RuntimeException("Destinataire introuvable : " + dto.getReceiverPhone()));
+
+        if (sender.getCurrentBalance() < dto.getAmount()) {
+            throw new RuntimeException("Solde insuffisant pour le transfert");
+        }
+
+        sender.setCurrentBalance(sender.getCurrentBalance() - dto.getAmount());
+        walletRepository.save(sender);
+
+        WalletTransaction senderTx = new WalletTransaction();
+        senderTx.setWallet(sender);
+        senderTx.setType(TypeTransaction.TRANSFER);
+        senderTx.setAmount(dto.getAmount());
+        senderTx.setEventDate(LocalDateTime.now());
+        walletTransactionRepository.save(senderTx);
+
+        receiver.setCurrentBalance(receiver.getCurrentBalance() + dto.getAmount());
+        walletRepository.save(receiver);
+
+        WalletTransaction receiverTx = new WalletTransaction();
+        receiverTx.setWallet(receiver);
+        receiverTx.setType(TypeTransaction.TRANSFER);
+        receiverTx.setAmount(dto.getAmount());
+        receiverTx.setEventDate(LocalDateTime.now());
+        walletTransactionRepository.save(receiverTx);
     }
 
 }
