@@ -10,6 +10,7 @@ import sn.ism.badwallet_api.wallet.dto.WalletDTO;
 import sn.ism.badwallet_api.wallet.dto.DepositRequestDTO;
 import sn.ism.badwallet_api.wallet.dto.WithdrawRequestDTO;
 import sn.ism.badwallet_api.wallet.dto.TransferRequestDTO;
+import sn.ism.badwallet_api.wallet.dto.PaymentRequestDTO;
 import sn.ism.badwallet_api.wallet.service.DatabaseSeederService;
 import sn.ism.badwallet_api.wallet.service.WalletService;
 
@@ -86,6 +87,16 @@ public class WalletController {
         try {
             walletService.transfer(request);
             return ResponseEntity.ok("Transfert effectué avec succès");
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @PostMapping("/pay")
+    public ResponseEntity<?> payInvoice(@RequestBody PaymentRequestDTO request) {
+        try {
+            walletService.payInvoice(request);
+            return ResponseEntity.ok("Facture payée avec succès via le service externe");
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }

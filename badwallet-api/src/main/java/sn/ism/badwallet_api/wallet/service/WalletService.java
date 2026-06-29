@@ -7,6 +7,9 @@ import sn.ism.badwallet_api.wallet.data.enums.TypeTransaction;
 import sn.ism.badwallet_api.wallet.dto.DepositRequestDTO;
 import sn.ism.badwallet_api.wallet.dto.WithdrawRequestDTO;
 import sn.ism.badwallet_api.wallet.dto.TransferRequestDTO;
+import sn.ism.badwallet_api.wallet.dto.PaymentRequestDTO;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.http.ResponseEntity;
 import sn.ism.badwallet_api.wallet.repository.WalletTransactionRepository;
 import java.time.LocalDateTime;
 import org.springframework.data.domain.Page;
@@ -20,10 +23,12 @@ import sn.ism.badwallet_api.wallet.repository.WalletRepository;
 public class WalletService {
     private final WalletRepository walletRepository;
     private final WalletTransactionRepository walletTransactionRepository;
+    private final RestTemplate restTemplate;
 
-    public WalletService(WalletRepository walletRepository, WalletTransactionRepository walletTransactionRepository) {
+    public WalletService(WalletRepository walletRepository, WalletTransactionRepository walletTransactionRepository, RestTemplate restTemplate) {
         this.walletRepository = walletRepository;
         this.walletTransactionRepository = walletTransactionRepository;
+        this.restTemplate = restTemplate;
     }
 
     public Wallet createWallet(WalletDTO dto) {
@@ -119,6 +124,36 @@ public class WalletService {
         receiverTx.setAmount(dto.getAmount());
         receiverTx.setEventDate(LocalDateTime.now());
         walletTransactionRepository.save(receiverTx);
+    }
+
+    @Transactional
+    public void payInvoice(PaymentRequestDTO dto) {
+        Wallet wallet = walletRepository.findByPhoneNumber(dto.getPhoneNumber())
+                .orElseThrow(() -> new RuntimeException("Portefeuille introuvable : " + dto.getPhoneNumber()));
+
+        if (wallet.getCurrentBalance() < dto.getAmount()) {
+            throw new RuntimeException("Solde insuffisant pour payer la facture");
+        }
+
+        wallet.setCurrentBalance(wallet.getCurrentBalance() - dto.getAmount());
+        walletRepository.save(wallet);
+
+        WalletTransaction transaction = new WalletTransaction();
+        transaction.setWallet(wallet);
+        transaction.setType(TypeTransaction.PAYMENT);
+        transaction.setAmount(dto.getAmount());
+        transaction.setEventDate(LocalDateTime.now());
+        walletTransactionRepository.save(transaction);
+
+        String paymentUrl = "http://localhost:8081/api/external-payments";
+        try {
+            ResponseEntity<String> response = restTemplate.postForEntity(paymentUrl, dto, String.class);
+            if (!response.getStatusCode().is2xxSuccessful()) {
+                throw new RuntimeException("Erreur lors de la validation par le service externe");
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("Impossible de joindre le service de paiement externe: " + e.getMessage());
+        }
     }
 
 }
