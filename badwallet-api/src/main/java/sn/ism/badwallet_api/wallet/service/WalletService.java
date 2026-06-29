@@ -8,6 +8,7 @@ import sn.ism.badwallet_api.wallet.dto.DepositRequestDTO;
 import sn.ism.badwallet_api.wallet.dto.WithdrawRequestDTO;
 import sn.ism.badwallet_api.wallet.dto.TransferRequestDTO;
 import sn.ism.badwallet_api.wallet.dto.PaymentRequestDTO;
+import sn.ism.badwallet_api.wallet.dto.PaymentFacturesRequestDTO;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.http.ResponseEntity;
 import sn.ism.badwallet_api.wallet.repository.WalletTransactionRepository;
@@ -153,6 +154,51 @@ public class WalletService {
             }
         } catch (Exception e) {
             throw new RuntimeException("Impossible de joindre le service de paiement externe: " + e.getMessage());
+        }
+    }
+
+    @Transactional
+    public void paySpecificFactures(PaymentFacturesRequestDTO dto) {
+        Wallet wallet = walletRepository.findByPhoneNumber(dto.getPhoneNumber())
+                .orElseThrow(() -> new RuntimeException("Portefeuille introuvable : " + dto.getPhoneNumber()));
+
+        String calculateUrl = "http://localhost:8081/api/external-payments/factures/calculate";
+        java.util.Map<String, Object> requestBody = new java.util.HashMap<>();
+        requestBody.put("factureReferences", dto.getFactureReferences());
+
+        double totalAmount = 0.0;
+        try {
+            ResponseEntity<Double> calcResponse = restTemplate.postForEntity(calculateUrl, requestBody, Double.class);
+            if (calcResponse.getStatusCode().is2xxSuccessful() && calcResponse.getBody() != null) {
+                totalAmount = calcResponse.getBody();
+            } else {
+                throw new RuntimeException("Erreur de calcul du montant des factures");
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("Impossible de joindre le service de paiement pour le calcul : " + e.getMessage());
+        }
+
+        if (wallet.getCurrentBalance() < totalAmount) {
+            throw new RuntimeException("Solde insuffisant pour payer ces factures. Montant requis : " + totalAmount);
+        }
+        wallet.setCurrentBalance(wallet.getCurrentBalance() - totalAmount);
+        walletRepository.save(wallet);
+
+        WalletTransaction transaction = new WalletTransaction();
+        transaction.setWallet(wallet);
+        transaction.setType(TypeTransaction.PAYMENT);
+        transaction.setAmount(totalAmount);
+        transaction.setEventDate(LocalDateTime.now());
+        walletTransactionRepository.save(transaction);
+
+        String payUrl = "http://localhost:8081/api/external-payments/factures/pay";
+        try {
+            ResponseEntity<String> payResponse = restTemplate.postForEntity(payUrl, requestBody, String.class);
+            if (!payResponse.getStatusCode().is2xxSuccessful()) {
+                throw new RuntimeException("Erreur lors de la validation finale des factures par le service externe");
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("Impossible de valider le paiement final : " + e.getMessage());
         }
     }
 

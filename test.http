@@ -31,7 +31,7 @@ GET {{walletHost}}/api/wallets/+221744048035
 Content-Type: application/json
 
 ### 1.5 Consulter uniquement le solde à jour
-GET {{walletHost}}/api/wallets/+221776314314/balance
+GET {{walletHost}}/api/wallets/+221708920419/balance
 Content-Type: application/json
 
 ### 1.6 Effectuer un Dépôt(CREDIT_CARD,WALLET_TARGET)
@@ -70,4 +70,14 @@ Content-Type: application/json
   "phoneNumber": "+221741436881",
   "serviceName": "ISM",
   "amount": 5000.00
+}
+
+### 1.10 Payer des factures spécifiques
+POST {{walletHost}}/api/wallets/pay-factures
+Content-Type: application/json
+
+{
+  "phoneNumber": "+221708920419",
+  "serviceName": "ISM",
+  "factureReferences": ["FAC-ISM-3-1", "FAC-ISM-3-3"]
 }
