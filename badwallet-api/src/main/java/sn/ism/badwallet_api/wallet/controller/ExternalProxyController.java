@@ -15,8 +15,11 @@ public class ExternalProxyController {
     }
 
     @GetMapping("/factures/{code}/current")
-    public ResponseEntity<String> getUnpaidFacturesProxy(@PathVariable String code) {
+    public ResponseEntity<String> getUnpaidFacturesProxy(@PathVariable String code, @RequestParam(required = false) String unite) {
         String paymentServiceUrl = "http://localhost:8081/api/external-payments/factures/" + code + "/current";
+        if (unite != null && !unite.isEmpty()) {
+            paymentServiceUrl += "?unite=" + unite;
+        }
         try {
             ResponseEntity<String> response = restTemplate.getForEntity(paymentServiceUrl, String.class);
             return ResponseEntity.status(response.getStatusCode()).body(response.getBody());
